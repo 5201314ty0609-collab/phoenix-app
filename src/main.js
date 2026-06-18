@@ -48,8 +48,9 @@ function createMainWindow() {
     height: CONFIG.window.height,
     minWidth: CONFIG.window.minWidth,
     minHeight: CONFIG.window.minHeight,
-    frame: false,
-    titleBarStyle: 'hiddenInset',
+    frame: true,
+    titleBarStyle: 'hidden',
+    trafficLightPosition: { x: 10, y: 10 },
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
@@ -57,7 +58,7 @@ function createMainWindow() {
     icon: path.join(__dirname, '../assets/icon.png'),
   });
 
-  mainWindow.loadFile(path.join(__dirname, '../public/index-v4.html'));
+  mainWindow.loadFile(path.join(__dirname, '../public/index-v5.html'));
 
   mainWindow.on('closed', () => {
     mainWindow = null;
