@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOENIX Supreme</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 标题栏 -->
+        <header class="title-bar">
+            <div class="drag-region">
+                <div class="logo">
+                    <span class="logo-icon">🔥</span>
+                    <span class="logo-text">PHOENIX Supreme</span>
+                </div>
+                <div class="window-controls">
+                    <button class="control-btn minimize" onclick="minimizeWindow()">─</button>
+                    <button class="control-btn maximize" onclick="maximizeWindow()">□</button>
+                    <button class="control-btn close" onclick="closeWindow()">✕</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <div class="nav-item active" data-page="dashboard">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-text">仪表盘</span>
+                    </div>
+                    <div class="nav-item" data-page="chat">
+                        <span class="nav-icon">💬</span>
+                        <span class="nav-text">对话</span>
+                    </div>
+                    <div class="nav-item" data-page="skills">
+                        <span class="nav-icon">🌳</span>
+                        <span class="nav-text">技能树</span>
+                    </div>
+                    <div class="nav-item" data-page="workflow">
+                        <span class="nav-icon">⚡</span>
+                        <span class="nav-text">工作流</span>
+                    </div>
+                    <div class="nav-item" data-page="aigc">
+                        <span class="nav-icon">🎨</span>
+                        <span class="nav-text">AIGC创作</span>
+                    </div>
+                    <div class="nav-item" data-page="models">
+                        <span class="nav-icon">🤖</span>
+                        <span class="nav-text">模型管理</span>
+                    </div>
+                    <div class="nav-item" data-page="agents">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-text">Agent管理</span>
+                    </div>
+                    <div class="nav-item" data-page="settings">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">设置</span>
+                    </div>
+                </nav>
+
+                <!-- 意识状态 -->
+                <div class="consciousness-panel">
+                    <div class="consciousness-label">意识水平</div>
+                    <div class="consciousness-bar">
+                        <div class="consciousness-fill" style="width: 60%"></div>
+                    </div>
+                    <div class="consciousness-value">60%</div>
+                </div>
+            </aside>
+
+            <!-- 内容区 -->
+            <section class="content">
+                <!-- 仪表盘页面 -->
+                <div class="page active" id="page-dashboard">
+                    <div class="dashboard-grid">
+                        <!-- 状态卡片 -->
+                        <div class="card status-card">
+                            <h3>🔥 PHOENIX 状态</h3>
+                            <div class="status-grid">
+                                <div class="status-item">
+                                    <span class="status-label">状态</span>
+                                    <span class="status-value active">活跃</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">进化阶段</span>
+                                    <span class="status-value">1</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">技能数</span>
+                                    <span class="status-value">5</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">记忆数</span>
+                                    <span class="status-value">2</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 技能树卡片 -->
+                        <div class="card skill-card">
+                            <h3>🌳 技能树</h3>
+                            <div class="skill-branches">
+                                <div class="branch">
+                                    <span class="branch-icon">🧠</span>
+                                    <span class="branch-name">推理</span>
+                                    <span class="branch-level">Lv.1</span>
+                                </div>
+                                <div class="branch">
+                                    <span class="branch-icon">📋</span>
+                                    <span class="branch-name">规划</span>
+                                    <span class="branch-level">Lv.1</span>
+                                </div>
+                                <div class="branch">
+                                    <span class="branch-icon">📚</span>
+                                    <span class="branch-name">学习</span>
+                                    <span class="branch-level">Lv.1</span>
+                                </div>
+                                <div class="branch">
+                                    <span class="branch-icon">🔄</span>
+                                    <span class="branch-name">适应</span>
+                                    <span class="branch-level">Lv.1</span>
+                                </div>
+                                <div class="branch">
+                                    <span class="branch-icon">✨</span>
+                                    <span class="branch-name">创作</span>
+                                    <span class="branch-level">Lv.1</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 监控卡片 -->
+                        <div class="card monitor-card">
+                            <h3>📊 7-Sense 监控</h3>
+                            <div class="senses-grid">
+                                <div class="sense">
+                                    <span class="sense-icon">💨</span>
+                                    <span class="sense-name">O2</span>
+                                    <span class="sense-value">50%</span>
+                                </div>
+                                <div class="sense">
+                                    <span class="sense-icon">⚡</span>
+                                    <span class="sense-name">Nociception</span>
+                                    <span class="sense-value">0</span>
+                                </div>
+                                <div class="sense">
+                                    <span class="sense-icon">⏰</span>
+                                    <span class="sense-name">Chronos</span>
+                                    <span class="sense-value">0s</span>
+                                </div>
+                                <div class="sense">
+                                    <span class="sense-icon">📁</span>
+                                    <span class="sense-name">Spatial</span>
+                                    <span class="sense-value">0</span>
+                                </div>
+                                <div class="sense">
+                                    <span class="sense-icon">⚖️</span>
+                                    <span class="sense-name">Vestibular</span>
+                                    <span class="sense-value">46%</span>
+                                </div>
+                                <div class="sense">
+                                    <span class="sense-icon">🔊</span>
+                                    <span class="sense-name">Echo</span>
+                                    <span class="sense-value">0</span>
+                                </div>
+                                <div class="sense">
+                                    <span class="sense-icon">🎯</span>
+                                    <span class="sense-name">Drift</span>
+                                    <span class="sense-value">0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 快速操作卡片 -->
+                        <div class="card action-card">
+                            <h3>⚡ 快速操作</h3>
+                            <div class="action-buttons">
+                                <button class="action-btn" onclick="quickThink()">
+                                    <span>🧠</span> 思考
+                                </button>
+                                <button class="action-btn" onclick="quickCreate()">
+                                    <span>✨</span> 创作
+                                </button>
+                                <button class="action-btn" onclick="quickPlan()">
+                                    <span>📋</span> 规划
+                                </button>
+                                <button class="action-btn" onclick="quickEvolve()">
+                                    <span>🔄</span> 进化
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 对话页面 -->
+                <div class="page" id="page-chat">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message system">
+                                <div class="message-avatar">🔥</div>
+                                <div class="message-content">
+                                    <div class="message-text">你好！我是PHOENIX Supreme，你的超智能伙伴。有什么我可以帮你的吗？</div>
+                                    <div class="message-time">刚刚</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <div class="input-toolbar">
+                                <button class="toolbar-btn" title="推理模式">
+                                    <span>🧠</span>
+                                </button>
+                                <button class="toolbar-btn" title="创作模式">
+                                    <span>✨</span>
+                                </button>
+                                <button class="toolbar-btn" title="规划模式">
+                                    <span>📋</span>
+                                </button>
+                            </div>
+                            <div class="input-area">
+                                <textarea id="userInput" placeholder="输入你的问题或指令..." rows="3"></textarea>
+                                <button class="send-btn" onclick="sendMessage()">
+                                    <span>发送</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 技能树页面 -->
+                <div class="page" id="page-skills">
+                    <div class="skills-container">
+                        <div class="skills-header">
+                            <h2>🌳 技能树</h2>
+                            <p>PHOENIX的核心能力组织，每个技能都可以独立进化</p>
+                        </div>
+                        <div class="skills-tree" id="skillsTree">
+                            <!-- 动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 工作流页面 -->
+                <div class="page" id="page-workflow">
+                    <div class="workflow-container">
+                        <div class="workflow-header">
+                            <h2>⚡ 工作流</h2>
+                            <button class="create-btn" onclick="createWorkflow()">+ 创建工作流</button>
+                        </div>
+                        <div class="workflow-list" id="workflowList">
+                            <div class="workflow-empty">
+                                <span>📭</span>
+                                <p>还没有工作流</p>
+                                <p>点击上方按钮创建第一个工作流</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AIGC创作页面 -->
+                <div class="page" id="page-aigc">
+                    <div class="aigc-container">
+                        <div class="aigc-header">
+                            <h2>🎨 AIGC创作</h2>
+                            <p>多模态创作：文本、代码、设计、音乐、视频</p>
+                        </div>
+                        <div class="aigc-grid">
+                            <div class="aigc-type" onclick="selectContentType('text')">
+                                <span class="type-icon">📝</span>
+                                <span class="type-name">文本创作</span>
+                                <span class="type-desc">文章、文案、故事</span>
+                            </div>
+                            <div class="aigc-type" onclick="selectContentType('code')">
+                                <span class="type-icon">💻</span>
+                                <span class="type-name">代码生成</span>
+                                <span class="type-desc">函数、模块、系统</span>
+                            </div>
+                            <div class="aigc-type" onclick="selectContentType('design')">
+                                <span class="type-icon">🎨</span>
+                                <span class="type-name">设计创作</span>
+                                <span class="type-desc">UI、图标、海报</span>
+                            </div>
+                            <div class="aigc-type" onclick="selectContentType('music')">
+                                <span class="type-icon">🎵</span>
+                                <span class="type-name">音乐创作</span>
+                                <span class="type-desc">旋律、配乐、音效</span>
+                            </div>
+                            <div class="aigc-type" onclick="selectContentType('video')">
+                                <span class="type-icon">🎬</span>
+                                <span class="type-name">视频创作</span>
+                                <span class="type-desc">动画、特效、剪辑</span>
+                            </div>
+                        </div>
+                        <div class="aigc-workspace" id="aigcWorkspace" style="display: none;">
+                            <div class="workspace-header">
+                                <h3 id="aigcTitle">创作工作区</h3>
+                                <button class="close-btn" onclick="closeAigcWorkspace()">✕</button>
+                            </div>
+                            <div class="workspace-content">
+                                <textarea id="aigcInput" placeholder="描述你想要创作的内容..."></textarea>
+                                <div class="workspace-actions">
+                                    <button class="action-btn" onclick="executeAigc()">开始创作</button>
+                                </div>
+                            </div>
+                            <div class="workspace-result" id="aigcResult"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 模型管理页面 -->
+                <div class="page" id="page-models">
+                    <div class="models-container">
+                        <div class="models-header">
+                            <h2>🤖 模型管理</h2>
+                            <p>管理你的AI模型，支持多种模型切换</p>
+                        </div>
+                        <div class="models-grid">
+                            <div class="model-card">
+                                <div class="model-icon">🔥</div>
+                                <div class="model-info">
+                                    <h3>PHOENIX Core</h3>
+                                    <p>本地核心模型</p>
+                                    <span class="model-status active">在线</span>
+                                </div>
+                            </div>
+                            <div class="model-card">
+                                <div class="model-icon">🌐</div>
+                                <div class="model-info">
+                                    <h3>OpenAI GPT-4</h3>
+                                    <p>云端大模型</p>
+                                    <span class="model-status">未配置</span>
+                                </div>
+                            </div>
+                            <div class="model-card">
+                                <div class="model-icon">🔵</div>
+                                <div class="model-info">
+                                    <h3>Claude</h3>
+                                    <p>云端大模型</p>
+                                    <span class="model-status">未配置</span>
+                                </div>
+                            </div>
+                            <div class="model-card">
+                                <div class="model-icon">🟢</div>
+                                <div class="model-info">
+                                    <h3>Ollama</h3>
+                                    <p>本地模型服务</p>
+                                    <span class="model-status">未配置</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent管理页面 -->
+                <div class="page" id="page-agents">
+                    <div class="agents-container">
+                        <div class="agents-header">
+                            <h2>👥 Agent管理</h2>
+                            <p>管理多个Agent，实现协作智能</p>
+                        </div>
+                        <div class="agents-grid">
+                            <div class="agent-card">
+                                <div class="agent-avatar">🔥</div>
+                                <div class="agent-info">
+                                    <h3>PHOENIX Core</h3>
+                                    <p>核心智能体</p>
+                                    <span class="agent-status active">活跃</span>
+                                </div>
+                            </div>
+                            <div class="agent-card add-agent" onclick="addAgent()">
+                                <span>+</span>
+                                <p>添加Agent</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 设置页面 -->
+                <div class="page" id="page-settings">
+                    <div class="settings-container">
+                        <div class="settings-header">
+                            <h2>⚙️ 设置</h2>
+                        </div>
+                        <div class="settings-section">
+                            <h3>🌐 网络配置</h3>
+                            <div class="setting-item">
+                                <label>代理设置</label>
+                                <input type="text" placeholder="http://127.0.0.1:7890" id="proxyInput">
+                            </div>
+                            <div class="setting-item">
+                                <label>API Key</label>
+                                <input type="password" placeholder="输入你的API Key" id="apiKeyInput">
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h3>🧠 模型配置</h3>
+                            <div class="setting-item">
+                                <label>默认模型</label>
+                                <select id="defaultModel">
+                                    <option value="phoenix">PHOENIX Core (本地)</option>
+                                    <option value="gpt4">GPT-4 (需要网络)</option>
+                                    <option value="claude">Claude (需要网络)</option>
+                                    <option value="ollama">Ollama (本地)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h3>🎨 界面设置</h3>
+                            <div class="setting-item">
+                                <label>主题</label>
+                                <select id="themeSelect">
+                                    <option value="dark">暗黑主题</option>
+                                    <option value="light">明亮主题</option>
+                                    <option value="auto">跟随系统</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="settings-actions">
+                            <button class="save-btn" onclick="saveSettings()">保存设置</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
