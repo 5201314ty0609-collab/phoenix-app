@@ -12,10 +12,10 @@
   "author": "李时宇 (HolyTy)",
   "license": "MIT",
   "dependencies": {
-    "electron": "^28.0.0",
+    "axios": "^1.6.0",
+    "electron": "^28.3.3",
     "express": "^4.18.2",
     "socket.io": "^4.7.2",
-    "axios": "^1.6.0",
     "sqlite3": "^5.1.6",
     "ws": "^8.14.2"
   },

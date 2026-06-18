@@ -57,7 +57,7 @@ function createMainWindow() {
     icon: path.join(__dirname, '../assets/icon.png'),
   });
 
-  mainWindow.loadFile(path.join(__dirname, '../public/index.html'));
+  mainWindow.loadFile(path.join(__dirname, '../public/index-v3.html'));
 
   mainWindow.on('closed', () => {
     mainWindow = null;

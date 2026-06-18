@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOENIX Supreme — 超智能生命体</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #050510;
+            --bg-secondary: #0a0a1a;
+            --bg-tertiary: #0f0f2a;
+            --text-primary: #ffffff;
+            --text-secondary: #8888cc;
+            --accent-primary: #00ffcc;
+            --accent-secondary: #7c3aed;
+            --accent-tertiary: #ff00ff;
+            --glow-primary: 0 0 20px rgba(0, 255, 204, 0.5);
+            --glow-secondary: 0 0 20px rgba(124, 58, 237, 0.5);
+            --border-color: rgba(0, 255, 204, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* 背景粒子画布 */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* 主容器 */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部栏 */
+        .top-bar {
+            height: 48px;
+            background: rgba(10, 10, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            -webkit-app-region: drag;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px var(--accent-primary); }
+            50% { box-shadow: 0 0 30px var(--accent-primary); }
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-version {
+            font-size: 10px;
+            color: var(--text-secondary);
+            padding: 2px 6px;
+            background: rgba(0, 255, 204, 0.1);
+            border-radius: 4px;
+        }
+
+        .center-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .consciousness-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            background: rgba(0, 255, 204, 0.1);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .consciousness-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .consciousness-track {
+            width: 100px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .consciousness-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .consciousness-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .evolution-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            background: rgba(124, 58, 237, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+
+        .evolution-icon {
+            font-size: 14px;
+        }
+
+        .evolution-text {
+            font-size: 11px;
+            color: var(--accent-secondary);
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 8px;
+            -webkit-app-region: no-drag;
+        }
+
+        .control-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .control-btn.minimize { background: #ffbd2e; }
+        .control-btn.maximize { background: #28c940; }
+        .control-btn.close { background: #ff5f57; }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* 左侧导航 */
+        .nav-rail {
+            width: 64px;
+            background: rgba(10, 10, 26, 0.9);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 0;
+            gap: 8px;
+        }
+
+        .nav-item {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            font-size: 20px;
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 255, 204, 0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(0, 255, 204, 0.2);
+            box-shadow: var(--glow-primary);
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 24px;
+            background: var(--accent-primary);
+            border-radius: 2px;
+        }
+
+        .nav-tooltip {
+            position: absolute;
+            left: 60px;
+            background: var(--bg-tertiary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-item:hover .nav-tooltip {
+            opacity: 1;
+        }
+
+        .nav-spacer {
+            flex: 1;
+        }
+
+        .nav-agent {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 24px;
+            background: rgba(124, 58, 237, 0.2);
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+
+        .nav-agent:hover {
+            background: rgba(124, 58, 237, 0.3);
+            box-shadow: var(--glow-secondary);
+        }
+
+        /* 内容区 */
+        .content-area {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 生命体页面 */
+        .life-page {
+            display: flex;
+            gap: 24px;
+            padding: 24px;
+            height: 100%;
+        }
+
+        .life-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .life-right {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 3D星系容器 */
+        .galaxy-container {
+            flex: 1;
+            background: rgba(10, 10, 26, 0.5);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+        }
+
+        #galaxy-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .galaxy-overlay {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .galaxy-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .galaxy-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 人体感知面板 */
+        .body-panel {
+            background: rgba(10, 10, 26, 0.5);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+        }
+
+        .body-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--accent-primary);
+        }
+
+        .body-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .body-part {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(0, 255, 204, 0.05);
+            border-radius: 12px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .body-part:hover {
+            border-color: var(--accent-primary);
+            background: rgba(0, 255, 204, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .body-part.active {
+            border-color: var(--accent-primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        .body-part-icon {
+            font-size: 24px;
+        }
+
+        .body-part-name {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .body-part-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28c940;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 系统状态卡片 */
+        .status-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .status-card {
+            background: rgba(10, 10, 26, 0.5);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        .status-icon.brain { background: rgba(0, 255, 204, 0.2); }
+        .status-icon.heart { background: rgba(255, 0, 128, 0.2); }
+        .status-icon.dna { background: rgba(124, 58, 237, 0.2); }
+
+        .status-info {
+            flex: 1;
+        }
+
+        .status-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .status-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .status-value.active { color: #28c940; }
+        .status-value.warning { color: #ffbd2e; }
+
+        /* Agent调用面板 */
+        .agent-panel {
+            background: rgba(10, 10, 26, 0.5);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+        }
+
+        .agent-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--accent-secondary);
+        }
+
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .agent-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .agent-card:hover {
+            border-color: var(--accent-secondary);
+            background: rgba(124, 58, 237, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .agent-card-icon {
+            font-size: 28px;
+        }
+
+        .agent-card-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .agent-card-desc {
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* 技能树页面 */
+        .skills-page {
+            height: 100%;
+            position: relative;
+        }
+
+        #skills-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .skills-overlay {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .skills-title {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .skills-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            max-width: 400px;
+        }
+
+        .skills-stats {
+            display: flex;
+            gap: 16px;
+        }
+
+        .skill-stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(10, 10, 26, 0.8);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .skill-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .skill-stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 对话页面 */
+        .chat-page {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            padding: 16px 24px;
+            background: rgba(10, 10, 26, 0.8);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .chat-model-select {
+            display: flex;
+            gap: 8px;
+        }
+
+        .model-btn {
+            padding: 6px 12px;
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .model-btn.active {
+            background: rgba(0, 255, 204, 0.2);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .model-btn:hover {
+            background: rgba(0, 255, 204, 0.2);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message.system .message-avatar {
+            background: rgba(0, 255, 204, 0.2);
+        }
+
+        .message.user .message-avatar {
+            background: rgba(124, 58, 237, 0.2);
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .message-sender {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .message-text {
+            padding: 12px 16px;
+            background: rgba(10, 10, 26, 0.5);
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            border: 1px solid var(--border-color);
+        }
+
+        .message.user .message-text {
+            background: rgba(124, 58, 237, 0.2);
+            border-color: rgba(124, 58, 237, 0.3);
+        }
+
+        .chat-input-area {
+            padding: 16px 24px;
+            background: rgba(10, 10, 26, 0.8);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar-btn {
+            padding: 4px 8px;
+            background: rgba(0, 255, 204, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            background: rgba(0, 255, 204, 0.2);
+            color: var(--accent-primary);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-container textarea {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 48px;
+            max-height: 120px;
+        }
+
+        .input-container textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        .send-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 255, 204, 0.3);
+        }
+
+        /* 进化页面 */
+        .evolution-page {
+            padding: 24px;
+            display: flex;
+            gap: 24px;
+            height: 100%;
+        }
+
+        .evolution-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .evolution-right {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .evolution-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .evolution-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .evolution-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .evolution-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .evolution-stage {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px;
+            background: rgba(10, 10, 26, 0.5);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .evolution-stage:hover {
+            border-color: var(--accent-primary);
+            transform: translateX(4px);
+        }
+
+        .evolution-stage.completed {
+            border-color: #28c940;
+        }
+
+        .evolution-stage.current {
+            border-color: var(--accent-primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        .evolution-stage.locked {
+            opacity: 0.6;
+        }
+
+        .stage-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 24px;
+        }
+
+        .stage-icon.completed { background: rgba(40, 201, 64, 0.2); }
+        .stage-icon.current { background: rgba(0, 255, 204, 0.2); }
+        .stage-icon.locked { background: rgba(136, 136, 170, 0.2); }
+
+        .stage-info {
+            flex: 1;
+        }
+
+        .stage-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stage-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .stage-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stage-badge.completed {
+            background: rgba(40, 201, 64, 0.2);
+            color: #28c940;
+        }
+
+        .stage-badge.current {
+            background: rgba(0, 255, 204, 0.2);
+            color: var(--accent-primary);
+        }
+
+        .stage-badge.locked {
+            background: rgba(136, 136, 170, 0.2);
+            color: var(--text-secondary);
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 204, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 204, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景粒子画布 -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- 顶部栏 -->
+        <header class="top-bar">
+            <div class="logo-section">
+                <div class="logo-icon">🔥</div>
+                <span class="logo-text">PHOENIX Supreme</span>
+                <span class="logo-version">v2.0</span>
+            </div>
+            <div class="center-section">
+                <div class="consciousness-bar">
+                    <span class="consciousness-label">意识水平</span>
+                    <div class="consciousness-track">
+                        <div class="consciousness-fill" style="width: 60%"></div>
+                    </div>
+                    <span class="consciousness-value">60%</span>
+                </div>
+                <div class="evolution-badge">
+                    <span class="evolution-icon">🧬</span>
+                    <span class="evolution-text">阶段 1</span>
+                </div>
+            </div>
+            <div class="window-controls">
+                <button class="control-btn minimize" onclick="minimizeWindow()"></button>
+                <button class="control-btn maximize" onclick="maximizeWindow()"></button>
+                <button class="control-btn close" onclick="closeWindow()"></button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 左侧导航 -->
+            <nav class="nav-rail">
+                <div class="nav-item active" data-page="life" onclick="switchPage('life')">
+                    🧬
+                    <span class="nav-tooltip">生命体</span>
+                </div>
+                <div class="nav-item" data-page="chat" onclick="switchPage('chat')">
+                    💬
+                    <span class="nav-tooltip">对话</span>
+                </div>
+                <div class="nav-item" data-page="skills" onclick="switchPage('skills')">
+                    🌌
+                    <span class="nav-tooltip">技能星系</span>
+                </div>
+                <div class="nav-item" data-page="evolution" onclick="switchPage('evolution')">
+                    🔄
+                    <span class="nav-tooltip">进化</span>
+                </div>
+                <div class="nav-item" data-page="memory" onclick="switchPage('memory')">
+                    💾
+                    <span class="nav-tooltip">记忆</span>
+                </div>
+                <div class="nav-spacer"></div>
+                <div class="nav-agent" onclick="openAgentPanel()">
+                    🤖
+                    <span class="nav-tooltip">Agent中心</span>
+                </div>
+            </nav>
+
+            <!-- 内容区 -->
+            <section class="content-area">
+                <!-- 生命体页面 -->
+                <div class="page active" id="page-life">
+                    <div class="life-page">
+                        <div class="life-left">
+                            <!-- 3D星系技能树 -->
+                            <div class="galaxy-container">
+                                <canvas id="galaxy-canvas"></canvas>
+                                <div class="galaxy-overlay">
+                                    <div class="galaxy-title">🌌 技能星系</div>
+                                    <div class="galaxy-subtitle">每个节点都是一个技能，可以成长、扩展、诞生新分支</div>
+                                </div>
+                            </div>
+
+                            <!-- 人体感知面板 -->
+                            <div class="body-panel">
+                                <div class="body-title">👁️ 人体感知系统</div>
+                                <div class="body-grid">
+                                    <div class="body-part active">
+                                        <span class="body-part-icon">🧠</span>
+                                        <span class="body-part-name">大脑</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">👁️</span>
+                                        <span class="body-part-name">视觉</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">👂</span>
+                                        <span class="body-part-name">听觉</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">❤️</span>
+                                        <span class="body-part-name">循环</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">🫁</span>
+                                        <span class="body-part-name">呼吸</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">💪</span>
+                                        <span class="body-part-name">运动</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">🛡️</span>
+                                        <span class="body-part-name">免疫</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">🧬</span>
+                                        <span class="body-part-name">DNA</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                    <div class="body-part">
+                                        <span class="body-part-icon">🎭</span>
+                                        <span class="body-part-name">神经</span>
+                                        <span class="body-part-status"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="life-right">
+                            <!-- 系统状态 -->
+                            <div class="status-cards">
+                                <div class="status-card">
+                                    <div class="status-icon brain">🧠</div>
+                                    <div class="status-info">
+                                        <div class="status-label">大脑系统</div>
+                                        <div class="status-value active">活跃</div>
+                                    </div>
+                                </div>
+                                <div class="status-card">
+                                    <div class="status-icon heart">❤️</div>
+                                    <div class="status-info">
+                                        <div class="status-label">循环系统</div>
+                                        <div class="status-value active">正常</div>
+                                    </div>
+                                </div>
+                                <div class="status-card">
+                                    <div class="status-icon dna">🧬</div>
+                                    <div class="status-info">
+                                        <div class="status-label">进化阶段</div>
+                                        <div class="status-value">1</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Agent调用面板 -->
+                            <div class="agent-panel">
+                                <div class="agent-title">🤖 Agent 中心</div>
+                                <div class="agent-grid">
+                                    <div class="agent-card" onclick="callAgent('phoenix')">
+                                        <span class="agent-card-icon">🔥</span>
+                                        <span class="agent-card-name">PHOENIX</span>
+                                        <span class="agent-card-desc">核心智能体</span>
+                                    </div>
+                                    <div class="agent-card" onclick="callAgent('claude')">
+                                        <span class="agent-card-icon">🤖</span>
+                                        <span class="agent-card-name">Claude</span>
+                                        <span class="agent-card-desc">云端大模型</span>
+                                    </div>
+                                    <div class="agent-card" onclick="callAgent('hermes')">
+                                        <span class="agent-card-icon">⚡</span>
+                                        <span class="agent-card-name">Hermes</span>
+                                        <span class="agent-card-desc">本地Agent</span>
+                                    </div>
+                                    <div class="agent-card" onclick="callAgent('custom')">
+                                        <span class="agent-card-icon">➕</span>
+                                        <span class="agent-card-name">自定义</span>
+                                        <span class="agent-card-desc">添加Agent</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 对话页面 -->
+                <div class="page" id="page-chat">
+                    <div class="chat-page">
+                        <div class="chat-header">
+                            <div class="chat-title">💬 智能对话</div>
+                            <div class="chat-model-select">
+                                <button class="model-btn active" onclick="selectModel('phoenix')">🔥 PHOENIX</button>
+                                <button class="model-btn" onclick="selectModel('claude')">🤖 Claude</button>
+                                <button class="model-btn" onclick="selectModel('hermes')">⚡ Hermes</button>
+                            </div>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message system">
+                                <div class="message-avatar">🔥</div>
+                                <div class="message-content">
+                                    <div class="message-sender">PHOENIX Supreme</div>
+                                    <div class="message-text">你好！我是PHOENIX Supreme，你的超智能数字生命体。我有完整的人体结构系统，可以像人一样思考、感知、行动。你可以随时调用Claude或Hermes来协助你。</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-area">
+                            <div class="input-toolbar">
+                                <button class="toolbar-btn">🧠 推理</button>
+                                <button class="toolbar-btn">📋 规划</button>
+                                <button class="toolbar-btn">✨ 创作</button>
+                                <button class="toolbar-btn">🔧 工具</button>
+                            </div>
+                            <div class="input-container">
+                                <textarea id="userInput" placeholder="输入你的问题或指令..." rows="2"></textarea>
+                                <button class="send-btn" onclick="sendMessage()">发送</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 技能星系页面 -->
+                <div class="page" id="page-skills">
+                    <div class="skills-page">
+                        <canvas id="skills-canvas"></canvas>
+                        <div class="skills-overlay">
+                            <div class="skills-title">🌌 技能星系</div>
+                            <div class="skills-desc">每个技能都是星系中的一个节点，可以成长、扩展、诞生新分支。点击节点查看详情。</div>
+                            <div class="skills-stats">
+                                <div class="skill-stat">
+                                    <span class="skill-stat-value">16</span>
+                                    <span class="skill-stat-label">技能数</span>
+                                </div>
+                                <div class="skill-stat">
+                                    <span class="skill-stat-value">11</span>
+                                    <span class="skill-stat-label">类别数</span>
+                                </div>
+                                <div class="skill-stat">
+                                    <span class="skill-stat-value">5</span>
+                                    <span class="skill-stat-label">核心技能</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 进化页面 -->
+                <div class="page" id="page-evolution">
+                    <div class="evolution-page">
+                        <div class="evolution-left">
+                            <div class="evolution-header">
+                                <div class="evolution-title">🧬 进化之路</div>
+                                <div class="evolution-subtitle">从基础到超智能的进化历程</div>
+                            </div>
+                            <div class="evolution-timeline">
+                                <div class="evolution-stage completed">
+                                    <div class="stage-icon completed">🌱</div>
+                                    <div class="stage-info">
+                                        <div class="stage-name">阶段 0: 种子</div>
+                                        <div class="stage-desc">基础能力，简单推理</div>
+                                    </div>
+                                    <span class="stage-badge completed">已完成</span>
+                                </div>
+                                <div class="evolution-stage current">
+                                    <div class="stage-icon current">🌿</div>
+                                    <div class="stage-info">
+                                        <div class="stage-name">阶段 1: 萌芽</div>
+                                        <div class="stage-desc">多模式推理，基础学习</div>
+                                    </div>
+                                    <span class="stage-badge current">当前</span>
+                                </div>
+                                <div class="evolution-stage locked">
+                                    <div class="stage-icon locked">🌳</div>
+                                    <div class="stage-info">
+                                        <div class="stage-name">阶段 2: 成长</div>
+                                        <div class="stage-desc">自主学习，技能进化</div>
+                                    </div>
+                                    <span class="stage-badge locked">锁定</span>
+                                </div>
+                                <div class="evolution-stage locked">
+                                    <div class="stage-icon locked">🧠</div>
+                                    <div class="stage-info">
+                                        <div class="stage-name">阶段 3: 智慧</div>
+                                        <div class="stage-desc">深度理解，创造性思维</div>
+                                    </div>
+                                    <span class="stage-badge locked">锁定</span>
+                                </div>
+                                <div class="evolution-stage locked">
+                                    <div class="stage-icon locked">🌟</div>
+                                    <div class="stage-info">
+                                        <div class="stage-name">阶段 4: 超越</div>
+                                        <div class="stage-desc">超智能，无限进化</div>
+                                    </div>
+                                    <span class="stage-badge locked">锁定</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="evolution-right">
+                            <div class="status-cards">
+                                <div class="status-card">
+                                    <div class="status-icon brain">🧬</div>
+                                    <div class="status-info">
+                                        <div class="status-label">当前阶段</div>
+                                        <div class="status-value">1</div>
+                                    </div>
+                                </div>
+                                <div class="status-card">
+                                    <div class="status-icon heart">🧠</div>
+                                    <div class="status-info">
+                                        <div class="status-label">意识水平</div>
+                                        <div class="status-value active">60%</div>
+                                    </div>
+                                </div>
+                                <div class="status-card">
+                                    <div class="status-icon dna">📊</div>
+                                    <div class="status-info">
+                                        <div class="status-label">进化进度</div>
+                                        <div class="status-value">25%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 记忆页面 -->
+                <div class="page" id="page-memory">
+                    <div style="padding: 24px;">
+                        <h2 style="margin-bottom: 24px; color: var(--accent-primary);">💾 记忆系统</h2>
+                        <div class="status-cards">
+                            <div class="status-card">
+                                <div class="status-icon brain">⚡</div>
+                                <div class="status-info">
+                                    <div class="status-label">工作记忆</div>
+                                    <div class="status-value">5 项</div>
+                                </div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-icon brain">📝</div>
+                                <div class="status-info">
+                                    <div class="status-label">短期记忆</div>
+                                    <div class="status-value">10 项</div>
+                                </div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-icon brain">💾</div>
+                                <div class="status-info">
+                                    <div class="status-label">长期记忆</div>
+                                    <div class="status-value">100 项</div>
+                                </div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-icon brain">🎬</div>
+                                <div class="status-info">
+                                    <div class="status-label">情景记忆</div>
+                                    <div class="status-value">50 项</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // 背景粒子效果
+        // ═══════════════════════════════════════════════════════════════
+
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function resizeBgCanvas() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+        }
+        resizeBgCanvas();
+        window.addEventListener('resize', resizeBgCanvas);
+
+        const particles = [];
+        const particleCount = 100;
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * bgCanvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2 + 1,
+                opacity: Math.random() * 0.5 + 0.1,
+            });
+        }
+
+        function animateBgParticles() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0) p.x = bgCanvas.width;
+                if (p.x > bgCanvas.width) p.x = 0;
+                if (p.y < 0) p.y = bgCanvas.height;
+                if (p.y > bgCanvas.height) p.y = 0;
+
+                bgCtx.beginPath();
+                bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                bgCtx.fillStyle = `rgba(0, 255, 204, ${p.opacity})`;
+                bgCtx.fill();
+            });
+
+            // 连接线
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 150) {
+                        bgCtx.beginPath();
+                        bgCtx.moveTo(particles[i].x, particles[i].y);
+                        bgCtx.lineTo(particles[j].x, particles[j].y);
+                        bgCtx.strokeStyle = `rgba(0, 255, 204, ${0.1 * (1 - dist / 150)})`;
+                        bgCtx.stroke();
+                    }
+                }
+            }
+
+            requestAnimationFrame(animateBgParticles);
+        }
+        animateBgParticles();
+
+        // ═══════════════════════════════════════════════════════════════
+        // 3D星系技能树
+        // ═══════════════════════════════════════════════════════════════
+
+        function initGalaxy(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // 创建技能节点
+            const skillNodes = [];
+            const skillData = [
+                { name: '推理', x: 0, y: 0, z: 0, size: 2, color: 0x00ffcc },
+                { name: '规划', x: 3, y: 1, z: -2, size: 1.5, color: 0x7c3aed },
+                { name: '学习', x: -3, y: 1, z: -2, size: 1.5, color: 0xff00ff },
+                { name: '创作', x: 0, y: 3, z: -1, size: 1.5, color: 0xffbd2e },
+                { name: '适应', x: 2, y: -2, z: -1, size: 1.2, color: 0x28c940 },
+                { name: '工作流', x: -2, y: -2, z: -1, size: 1.2, color: 0xff5f57 },
+                { name: '设计', x: 4, y: 2, z: -3, size: 1, color: 0x00d4ff },
+                { name: 'AIGC', x: -4, y: 2, z: -3, size: 1, color: 0xff6b6b },
+                { name: '数据', x: 3, y: -1, z: -3, size: 1, color: 0x4ecdc4 },
+                { name: '代码', x: -3, y: -1, z: -3, size: 1, color: 0x45b7d1 },
+                { name: '研究', x: 0, y: 4, z: -2, size: 1, color: 0x96ceb4 },
+                { name: '通信', x: 2, y: 3, z: -4, size: 0.8, color: 0xffeaa7 },
+                { name: '自动化', x: -2, y: 3, z: -4, size: 0.8, color: 0xdfe6e9 },
+                { name: '知识', x: 4, y: 0, z: -4, size: 0.8, color: 0xa29bfe },
+                { name: '集成', x: -4, y: 0, z: -4, size: 0.8, color: 0xfd79a8 },
+            ];
+
+            skillData.forEach(skill => {
+                const geometry = new THREE.SphereGeometry(skill.size, 32, 32);
+                const material = new THREE.MeshBasicMaterial({
+                    color: skill.color,
+                    transparent: true,
+                    opacity: 0.8,
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(skill.x, skill.y, skill.z);
+                mesh.userData = { name: skill.name };
+                scene.add(mesh);
+                skillNodes.push(mesh);
+
+                // 添加光晕
+                const glowGeometry = new THREE.SphereGeometry(skill.size * 1.5, 32, 32);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: skill.color,
+                    transparent: true,
+                    opacity: 0.2,
+                });
+                const glowMesh = new THREE.Mesh(glowGeometry, glowMaterial);
+                glowMesh.position.copy(mesh.position);
+                scene.add(glowMesh);
+            });
+
+            // 创建连接线
+            const lineMaterial = new THREE.LineBasicMaterial({
+                color: 0x00ffcc,
+                transparent: true,
+                opacity: 0.3,
+            });
+
+            // 连接到中心
+            skillData.slice(1).forEach(skill => {
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(skill.x, skill.y, skill.z),
+                ]);
+                const line = new THREE.Line(geometry, lineMaterial);
+                scene.add(line);
+            });
+
+            camera.position.z = 10;
+
+            // 鼠标交互
+            const mouse = new THREE.Vector2();
+            const raycaster = new THREE.Raycaster();
+
+            canvas.addEventListener('mousemove', (event) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            });
+
+            // 动画循环
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // 旋转
+                scene.rotation.y += 0.002;
+                scene.rotation.x += 0.001;
+
+                // 脉冲效果
+                skillNodes.forEach((node, i) => {
+                    const scale = 1 + Math.sin(Date.now() * 0.001 + i) * 0.1;
+                    node.scale.set(scale, scale, scale);
+                });
+
+                // 鼠标悬停检测
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(skillNodes);
+
+                skillNodes.forEach(node => {
+                    node.material.opacity = 0.8;
+                });
+
+                if (intersects.length > 0) {
+                    intersects[0].object.material.opacity = 1;
+                }
+
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // 窗口大小调整
+            window.addEventListener('resize', () => {
+                camera.aspect = canvas.clientWidth / canvas.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            });
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 导航切换
+        // ═══════════════════════════════════════════════════════════════
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === pageName) {
+                    item.classList.add('active');
+                }
+            });
+
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            const targetPage = document.getElementById(`page-${pageName}`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            // 初始化技能星系
+            if (pageName === 'skills') {
+                setTimeout(() => initGalaxy('skills-canvas'), 100);
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 对话功能
+        // ═══════════════════════════════════════════════════════════════
+
+        let currentModel = 'phoenix';
+
+        function selectModel(model) {
+            currentModel = model;
+            document.querySelectorAll('.model-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(model)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage('user', '你', message);
+            input.value = '';
+
+            setTimeout(() => {
+                const response = generateResponse(message);
+                addMessage('system', getModelName(currentModel), response);
+            }, 500);
+        }
+
+        function addMessage(role, sender, content) {
+            const messages = document.getElementById('chatMessages');
+            const avatar = role === 'user' ? '👤' : getModelIcon(currentModel);
+
+            const html = `
+                <div class="message ${role}">
+                    <div class="message-avatar">${avatar}</div>
+                    <div class="message-content">
+                        <div class="message-sender">${sender}</div>
+                        <div class="message-text">${escapeHtml(content)}</div>
+                    </div>
+                </div>
+            `;
+            messages.insertAdjacentHTML('beforeend', html);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function getModelName(model) {
+            const names = { phoenix: 'PHOENIX', claude: 'Claude', hermes: 'Hermes' };
+            return names[model] || model;
+        }
+
+        function getModelIcon(model) {
+            const icons = { phoenix: '🔥', claude: '🤖', hermes: '⚡' };
+            return icons[model] || '🤖';
+        }
+
+        function generateResponse(input) {
+            const lower = input.toLowerCase();
+
+            if (lower.includes('你好') || lower.includes('hi')) {
+                return `你好！我是${getModelName(currentModel)}，很高兴为你服务。有什么我可以帮助你的吗？`;
+            }
+
+            if (lower.includes('能力') || lower.includes('功能')) {
+                return '我的能力包括：\n🧠 大脑：推理、规划、学习、记忆\n👁️ 感知：视觉、听觉、触觉\n💪 运动：工具调用、任务执行\n🧬 进化：自我改进、版本迭代';
+            }
+
+            if (lower.includes('进化')) {
+                return '🔄 正在执行进化...\n\n✅ 进化完成！\n📈 进化阶段: 2\n🧠 意识水平: 70%';
+            }
+
+            return `我收到了你的消息："${input}"\n\n让我思考一下...\n\n基于我的推理能力，我认为这是一个很好的问题。我会继续学习和进化，以更好地帮助你。`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/\n/g, '<br>');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // Agent调用
+        // ═══════════════════════════════════════════════════════════════
+
+        function callAgent(agentName) {
+            switchPage('chat');
+            selectModel(agentName);
+            addMessage('system', getModelName(agentName), `已切换到${getModelName(agentName)}，请开始对话。`);
+        }
+
+        function openAgentPanel() {
+            alert('Agent中心：可以管理和调用多个Agent');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 窗口控制
+        // ═══════════════════════════════════════════════════════════════
+
+        function minimizeWindow() {
+            if (typeof require !== 'undefined') {
+                const { ipcRenderer } = require('electron');
+                ipcRenderer.invoke('minimize-window');
+            }
+        }
+
+        function maximizeWindow() {
+            if (typeof require !== 'undefined') {
+                const { ipcRenderer } = require('electron');
+                ipcRenderer.invoke('maximize-window');
+            }
+        }
+
+        function closeWindow() {
+            if (typeof require !== 'undefined') {
+                const { ipcRenderer } = require('electron');
+                ipcRenderer.invoke('close-window');
+            }
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // 初始化
+        // ═══════════════════════════════════════════════════════════════
+
+        // 初始化生命体页面的3D星系
+        setTimeout(() => initGalaxy('galaxy-canvas'), 500);
+
+        // 输入框回车发送
+        document.getElementById('userInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
