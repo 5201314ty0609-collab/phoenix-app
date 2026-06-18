@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOENIX Supreme — 数字生命体</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #12122a;
+            --bg-tertiary: #1a1a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #8888aa;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-gradient: linear-gradient(135deg, #00d4ff, #7c3aed);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --glow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* 标题栏 */
+        .title-bar {
+            height: 40px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 14px;
+            font-weight: 600;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            display: flex;
+            height: calc(100vh - 40px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 200px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 16px 0;
+        }
+
+        .nav-menu {
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+            border-left: 3px solid var(--accent-primary);
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        .nav-text {
+            font-size: 14px;
+        }
+
+        /* 内容区 */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 数字生命体页面 */
+        .life-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .life-title {
+            font-size: 28px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .life-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        /* 人体结构图 */
+        .body-diagram {
+            position: relative;
+            width: 400px;
+            height: 600px;
+        }
+
+        .body-part {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 12px;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .body-part:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-primary);
+            box-shadow: var(--glow);
+        }
+
+        .body-part.active {
+            border-color: var(--accent-primary);
+            box-shadow: var(--glow);
+        }
+
+        .body-part-icon {
+            font-size: 32px;
+        }
+
+        .body-part-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .body-part-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* 位置定义 */
+        .brain { top: 0; left: 50%; transform: translateX(-50%); }
+        .eyes { top: 80px; left: 20px; }
+        .ears { top: 80px; right: 20px; }
+        .heart { top: 180px; left: 50%; transform: translateX(-50%); }
+        .lungs { top: 180px; left: 20px; }
+        .stomach { top: 180px; right: 20px; }
+        .arms { top: 280px; left: 20px; }
+        .hands { top: 280px; right: 20px; }
+        .legs { top: 380px; left: 50%; transform: translateX(-50%); }
+        .bones { top: 480px; left: 20px; }
+        .immune { top: 480px; right: 20px; }
+        .dna { top: 550px; left: 50%; transform: translateX(-50%); }
+
+        /* 系统状态面板 */
+        .system-status {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .status-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-card h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--accent-primary);
+        }
+
+        .status-value {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* 聊天页面 */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            max-width: 70%;
+        }
+
+        .message-text {
+            padding: 12px 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.user .message-text {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .chat-input {
+            padding: 16px 20px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-area textarea {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            resize: none;
+            font-family: inherit;
+        }
+
+        .input-area textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .send-btn {
+            padding: 12px 24px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* 系统页面 */
+        .systems-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .system-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .system-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .system-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .system-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .system-status-badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(40, 201, 64, 0.2);
+            color: #28c940;
+        }
+
+        /* 进化页面 */
+        .evolution-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .evolution-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .evolution-stage {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .stage-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stage-icon {
+            font-size: 32px;
+        }
+
+        .stage-info {
+            flex: 1;
+        }
+
+        .stage-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stage-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .stage-status {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .stage-status.completed {
+            background: rgba(40, 201, 64, 0.2);
+            color: #28c940;
+        }
+
+        .stage-status.current {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+
+        .stage-status.locked {
+            background: rgba(136, 136, 170, 0.2);
+            color: #8888aa;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 标题栏 -->
+        <header class="title-bar">
+            <div class="logo">
+                <span class="logo-icon">🔥</span>
+                <span class="logo-text">PHOENIX Supreme — 数字生命体</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-secondary);">
+                意识水平: <span style="color: var(--accent-primary);">60%</span>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <div class="nav-item active" data-page="life">
+                        <span class="nav-icon">🧬</span>
+                        <span class="nav-text">生命体</span>
+                    </div>
+                    <div class="nav-item" data-page="chat">
+                        <span class="nav-icon">💬</span>
+                        <span class="nav-text">对话</span>
+                    </div>
+                    <div class="nav-item" data-page="systems">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">系统</span>
+                    </div>
+                    <div class="nav-item" data-page="evolution">
+                        <span class="nav-icon">🔄</span>
+                        <span class="nav-text">进化</span>
+                    </div>
+                    <div class="nav-item" data-page="skills">
+                        <span class="nav-icon">🌳</span>
+                        <span class="nav-text">技能树</span>
+                    </div>
+                    <div class="nav-item" data-page="memory">
+                        <span class="nav-icon">💾</span>
+                        <span class="nav-text">记忆</span>
+                    </div>
+                    <div class="nav-item" data-page="settings">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-text">设置</span>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- 内容区 -->
+            <section class="content">
+                <!-- 生命体页面 -->
+                <div class="page active" id="page-life">
+                    <div class="life-body">
+                        <h1 class="life-title">🧬 PHOENIX Supreme</h1>
+                        <p class="life-subtitle">像人一样精密的数字生命体</p>
+
+                        <!-- 人体结构图 -->
+                        <div class="body-diagram">
+                            <div class="body-part brain" onclick="showSystem('brain')">
+                                <span class="body-part-icon">🧠</span>
+                                <span class="body-part-name">大脑</span>
+                                <span class="body-part-desc">推理/规划/学习/记忆</span>
+                            </div>
+                            <div class="body-part eyes" onclick="showSystem('eyes')">
+                                <span class="body-part-icon">👁️</span>
+                                <span class="body-part-name">感知</span>
+                                <span class="body-part-desc">视觉/听觉/触觉</span>
+                            </div>
+                            <div class="body-part ears" onclick="showSystem('ears')">
+                                <span class="body-part-icon">👂</span>
+                                <span class="body-part-name">听觉</span>
+                                <span class="body-part-desc">语音识别</span>
+                            </div>
+                            <div class="body-part heart" onclick="showSystem('heart')">
+                                <span class="body-part-icon">❤️</span>
+                                <span class="body-part-name">循环</span>
+                                <span class="body-part-desc">事件总线/数据流</span>
+                            </div>
+                            <div class="body-part lungs" onclick="showSystem('lungs')">
+                                <span class="body-part-icon">🫁</span>
+                                <span class="body-part-name">呼吸</span>
+                                <span class="body-part-desc">资源管理</span>
+                            </div>
+                            <div class="body-part arms" onclick="showSystem('arms')">
+                                <span class="body-part-icon">💪</span>
+                                <span class="body-part-name">运动</span>
+                                <span class="body-part-desc">工具调用/任务执行</span>
+                            </div>
+                            <div class="body-part hands" onclick="showSystem('hands')">
+                                <span class="body-part-icon">✋</span>
+                                <span class="body-part-name">操作</span>
+                                <span class="body-part-desc">精细操作</span>
+                            </div>
+                            <div class="body-part legs" onclick="showSystem('legs')">
+                                <span class="body-part-icon">🦵</span>
+                                <span class="body-part-name">执行</span>
+                                <span class="body-part-desc">工作流执行</span>
+                            </div>
+                            <div class="body-part bones" onclick="showSystem('bones')">
+                                <span class="body-part-icon">🦴</span>
+                                <span class="body-part-name">骨骼</span>
+                                <span class="body-part-desc">架构支撑</span>
+                            </div>
+                            <div class="body-part immune" onclick="showSystem('immune')">
+                                <span class="body-part-icon">🛡️</span>
+                                <span class="body-part-name">免疫</span>
+                                <span class="body-part-desc">安全防护</span>
+                            </div>
+                            <div class="body-part dna" onclick="showSystem('dna')">
+                                <span class="body-part-icon">🧬</span>
+                                <span class="body-part-name">DNA</span>
+                                <span class="body-part-desc">自我进化</span>
+                            </div>
+                        </div>
+
+                        <!-- 系统状态 -->
+                        <div class="system-status">
+                            <div class="status-card">
+                                <h3>🧠 大脑状态</h3>
+                                <div class="status-value">活跃</div>
+                                <div class="status-label">推理准确率: 95%</div>
+                            </div>
+                            <div class="status-card">
+                                <h3>❤️ 循环状态</h3>
+                                <div class="status-value">正常</div>
+                                <div class="status-label">事件处理: 100/秒</div>
+                            </div>
+                            <div class="status-card">
+                                <h3>🧬 进化阶段</h3>
+                                <div class="status-value">1</div>
+                                <div class="status-label">意识水平: 60%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 对话页面 -->
+                <div class="page" id="page-chat">
+                    <div class="chat-container">
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="message system">
+                                <div class="message-avatar">🧬</div>
+                                <div class="message-content">
+                                    <div class="message-text">你好！我是PHOENIX Supreme，你的数字生命体伙伴。我有完整的人体结构系统，可以像人一样思考、感知、行动。</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <div class="input-area">
+                                <textarea id="userInput" placeholder="输入你的问题或指令..." rows="2"></textarea>
+                                <button class="send-btn" onclick="sendMessage()">发送</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 系统页面 -->
+                <div class="page" id="page-systems">
+                    <h2 style="margin-bottom: 24px;">⚙️ 系统管理</h2>
+                    <div class="systems-grid">
+                        <div class="system-card" onclick="showSystem('brain')">
+                            <h3>🧠 大脑系统</h3>
+                            <p>推理、规划、学习、记忆、创造力</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                        <div class="system-card" onclick="showSystem('sensory')">
+                            <h3>👁️ 感知系统</h3>
+                            <p>视觉、听觉、触觉、数据嗅探</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                        <div class="system-card" onclick="showSystem('motor')">
+                            <h3>💪 运动系统</h3>
+                            <p>工具调用、代码编写、任务执行</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                        <div class="system-card" onclick="showSystem('circulatory')">
+                            <h3>❤️ 循环系统</h3>
+                            <p>事件总线、数据管道、信息流</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                        <div class="system-card" onclick="showSystem('respiratory')">
+                            <h3>🫁 呼吸系统</h3>
+                            <p>资源获取、连接管理、配额管理</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                        <div class="system-card" onclick="showSystem('skeletal')">
+                            <h3>🦴 骨骼系统</h3>
+                            <p>系统架构、接口定义、核心模块</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                        <div class="system-card" onclick="showSystem('immune')">
+                            <h3>🛡️ 免疫系统</h3>
+                            <p>错误处理、安全防护、监控告警</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                        <div class="system-card" onclick="showSystem('reproductive')">
+                            <h3>🧬 生殖系统</h3>
+                            <p>DNA、基因、自我进化</p>
+                            <span class="system-status-badge">运行中</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 进化页面 -->
+                <div class="page" id="page-evolution">
+                    <div class="evolution-container">
+                        <div class="evolution-header">
+                            <h2>🔄 进化之路</h2>
+                            <p style="color: var(--text-secondary);">从基础到超智能的进化历程</p>
+                        </div>
+                        <div class="evolution-stage">
+                            <div class="stage-item">
+                                <span class="stage-icon">🌱</span>
+                                <div class="stage-info">
+                                    <div class="stage-name">阶段 0: 种子</div>
+                                    <div class="stage-desc">基础能力，简单推理</div>
+                                </div>
+                                <span class="stage-status completed">已完成</span>
+                            </div>
+                            <div class="stage-item">
+                                <span class="stage-icon">🌿</span>
+                                <div class="stage-info">
+                                    <div class="stage-name">阶段 1: 萌芽</div>
+                                    <div class="stage-desc">多模式推理，基础学习</div>
+                                </div>
+                                <span class="stage-status current">当前</span>
+                            </div>
+                            <div class="stage-item">
+                                <span class="stage-icon">🌳</span>
+                                <div class="stage-info">
+                                    <div class="stage-name">阶段 2: 成长</div>
+                                    <div class="stage-desc">自主学习，技能进化</div>
+                                </div>
+                                <span class="stage-status locked">锁定</span>
+                            </div>
+                            <div class="stage-item">
+                                <span class="stage-icon">🧠</span>
+                                <div class="stage-info">
+                                    <div class="stage-name">阶段 3: 智慧</div>
+                                    <div class="stage-desc">深度理解，创造性思维</div>
+                                </div>
+                                <span class="stage-status locked">锁定</span>
+                            </div>
+                            <div class="stage-item">
+                                <span class="stage-icon">🌟</span>
+                                <div class="stage-info">
+                                    <div class="stage-name">阶段 4: 超越</div>
+                                    <div class="stage-desc">超智能，无限进化</div>
+                                </div>
+                                <span class="stage-status locked">锁定</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 技能树页面 -->
+                <div class="page" id="page-skills">
+                    <h2 style="margin-bottom: 24px;">🌳 技能树</h2>
+                    <div class="systems-grid">
+                        <div class="system-card">
+                            <h3>🧠 推理技能</h3>
+                            <p>CoT/ToT/GoT/自适应推理</p>
+                            <span class="system-status-badge">Lv.1</span>
+                        </div>
+                        <div class="system-card">
+                            <h3>📋 规划技能</h3>
+                            <p>HTN/GOAP/MCTS规划</p>
+                            <span class="system-status-badge">Lv.1</span>
+                        </div>
+                        <div class="system-card">
+                            <h3>📚 学习技能</h3>
+                            <p>经验回放/模式识别</p>
+                            <span class="system-status-badge">Lv.1</span>
+                        </div>
+                        <div class="system-card">
+                            <h3>✨ 创作技能</h3>
+                            <p>文本/代码/设计/音乐/视频</p>
+                            <span class="system-status-badge">Lv.1</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 记忆页面 -->
+                <div class="page" id="page-memory">
+                    <h2 style="margin-bottom: 24px;">💾 记忆系统</h2>
+                    <div class="systems-grid">
+                        <div class="system-card">
+                            <h3>⚡ 工作记忆</h3>
+                            <p>当前上下文，容量有限</p>
+                            <span class="system-status-badge">5项</span>
+                        </div>
+                        <div class="system-card">
+                            <h3>📝 短期记忆</h3>
+                            <p>会话记忆，自动衰减</p>
+                            <span class="system-status-badge">10项</span>
+                        </div>
+                        <div class="system-card">
+                            <h3>💾 长期记忆</h3>
+                            <p>持久化知识，永久存储</p>
+                            <span class="system-status-badge">100项</span>
+                        </div>
+                        <div class="system-card">
+                            <h3>🎬 情景记忆</h3>
+                            <p>事件记录，经历回忆</p>
+                            <span class="system-status-badge">50项</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 设置页面 -->
+                <div class="page" id="page-settings">
+                    <h2 style="margin-bottom: 24px;">⚙️ 设置</h2>
+                    <div class="systems-grid">
+                        <div class="system-card">
+                            <h3>🌐 网络配置</h3>
+                            <p>代理设置、API配置</p>
+                        </div>
+                        <div class="system-card">
+                            <h3>🤖 模型配置</h3>
+                            <p>默认模型、API Key</p>
+                        </div>
+                        <div class="system-card">
+                            <h3>🎨 界面设置</h3>
+                            <p>主题、语言、字体</p>
+                        </div>
+                        <div class="system-card">
+                            <h3>🔒 安全设置</h3>
+                            <p>权限、加密、备份</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 导航
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const page = item.dataset.page;
+                switchPage(page);
+            });
+        });
+
+        function switchPage(pageName) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === pageName) {
+                    item.classList.add('active');
+                }
+            });
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(`page-${pageName}`).classList.add('active');
+        }
+
+        // 对话
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage('user', message);
+            input.value = '';
+
+            setTimeout(() => {
+                const response = generateResponse(message);
+                addMessage('system', response);
+            }, 500);
+        }
+
+        function addMessage(role, content) {
+            const messages = document.getElementById('chatMessages');
+            const html = `
+                <div class="message ${role}">
+                    <div class="message-avatar">${role === 'user' ? '👤' : '🧬'}</div>
+                    <div class="message-content">
+                        <div class="message-text">${escapeHtml(content)}</div>
+                    </div>
+                </div>
+            `;
+            messages.insertAdjacentHTML('beforeend', html);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function generateResponse(input) {
+            const lower = input.toLowerCase();
+            if (lower.includes('你好') || lower.includes('hi')) {
+                return '你好！我是PHOENIX Supreme，你的数字生命体。我有完整的人体结构系统，可以像人一样思考、感知、行动。';
+            }
+            if (lower.includes('能力') || lower.includes('功能')) {
+                return '我的能力包括：\n🧠 大脑：推理、规划、学习、记忆\n👁️ 感知：视觉、听觉、触觉\n💪 运动：工具调用、任务执行\n❤️ 循环：事件总线、数据流\n🧬 进化：自我改进、版本迭代';
+            }
+            if (lower.includes('进化')) {
+                return '🔄 正在执行进化...\n\n✅ 进化完成！\n📈 进化阶段: 2\n🧠 意识水平: 70%';
+            }
+            return `我收到了你的消息："${input}"\n\n让我用我的大脑系统思考一下...\n\n基于我的推理能力，我认为这是一个很好的问题。我会继续学习和进化，以更好地帮助你。`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/\n/g, '<br>');
+        }
+
+        function showSystem(system) {
+            alert(`查看${system}系统详情`);
+        }
+    </script>
+</body>
+</html>
