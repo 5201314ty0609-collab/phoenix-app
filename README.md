@@ -1,4 +1,4 @@
-# PHOENIX Supreme — 系统级应用
+# 鲤鱼 Supreme — 系统级应用
 
 > 神经元超智能系统 — 一个可交互、可调用多模型、多Agent、多技能的超智能生命体
 
@@ -32,7 +32,7 @@
 - 视频创作
 
 ### 🤖 多模型支持
-- PHOENIX Core (本地)
+- 鲤鱼 Core (本地)
 - OpenAI GPT-4 (云端)
 - Claude (云端)
 - Ollama (本地)
@@ -49,7 +49,7 @@
 ### 安装
 
 ```bash
-cd phoenix-app
+cd liyu-app
 npm install
 ```
 
@@ -92,7 +92,7 @@ npm run build -- --linux
 ## 🎯 功能说明
 
 ### 仪表盘
-- PHOENIX状态监控
+- 鲤鱼状态监控
 - 技能树展示
 - 7-Sense监控
 - 快速操作
@@ -152,7 +152,7 @@ npm run build -- --linux
 ## 📁 项目结构
 
 ```
-phoenix-app/
+liyu-app/
 ├── package.json
 ├── src/
 │   └── main.js           # 主进程

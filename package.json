@@ -1,7 +1,7 @@
 {
-  "name": "phoenix-supreme",
+  "name": "liyu-supreme",
   "version": "2.0.0",
-  "description": "PHOENIX Supreme — 神经元超智能系统",
+  "description": "鲤鱼 Supreme — 神经元超智能系统",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -24,8 +24,8 @@
     "jest": "^29.7.0"
   },
   "build": {
-    "appId": "com.phoenix.supreme",
-    "productName": "PHOENIX Supreme",
+    "appId": "com.liyu.supreme",
+    "productName": "鲤鱼 Supreme",
     "mac": {
       "category": "public.app-category.productivity"
     },
